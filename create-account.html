@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create your Sky Hub account — AERONEX</title>
+  <meta name="description" content="Create your Sky Hub account after purchase verification." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="account-page">
+  <header class="nav shell"><a class="brand" href="index.html"><span class="brand-mark">✦</span> AERONEX</a><a class="back-link" href="index.html">← Back to AERONEX</a></header>
+  <main class="account-shell">
+    <section class="account-intro"><p class="eyebrow"><span></span> SKY HUB ACCOUNT</p><h1>Your aviation.<br /><em>Your community.</em></h1><p>Set up your Sky Hub account after completing your purchase. Your account will connect you to flight tracking, pilot progress, rankings and your digital logbook.</p><div class="account-steps"><div class="account-step active"><span>01</span><strong>Verify purchase</strong><small>One-time link</small></div><div class="account-step"><span>02</span><strong>Create account</strong><small>Your Sky Hub profile</small></div><div class="account-step"><span>03</span><strong>Start flying</strong><small>Join the journey</small></div></div></section>
+    <section class="account-card" aria-labelledby="account-heading"><div class="verification-badge"><span class="signal-dot"></span> PURCHASE VERIFICATION</div><h2 id="account-heading">Create your Sky Hub account</h2><p class="account-card-intro">Use the email address connected to your purchase. The one-time link from your payment confirmation will verify your access.</p><form id="account-form"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required /><label for="username">Pilot name</label><input id="username" name="username" type="text" autocomplete="username" placeholder="Your pilot name" minlength="3" required /><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" minlength="8" required /><label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" placeholder="Repeat your password" minlength="8" required /><label class="checkbox-label"><input type="checkbox" required /> <span>I agree to the Sky Hub Terms of Service and Privacy Policy.</span></label><button class="button account-submit" type="submit">Create Sky Hub Account <span>↗</span></button><p id="account-status" class="account-status" role="status" aria-live="polite"></p></form><p class="account-note">Already have an account? <a href="index.html#skyhub-release">Return to Sky Hub</a></p></section>
+  </main>
+  <footer class="footer shell"><span>© 2026 AERONEX</span><span>SKY HUB <b>✦</b></span></footer>
+  <script>
+    const form = document.querySelector('#account-form');
+    const status = document.querySelector('#account-status');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const password = document.querySelector('#password').value;
+      const confirmation = document.querySelector('#confirm-password').value;
+      if (password !== confirmation) {
+        status.textContent = 'Passwords do not match. Please check both fields.';
+        status.className = 'account-status error';
+        return;
+      }
+      status.textContent = 'Account creation will activate after Razorpay purchase verification is connected.';
+      status.className = 'account-status';
+    });
+  </script>
+</body>
+</html>
+
