@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Create your Sky Hub account — AERONEX</title>
-  <meta name="description" content="Create your Sky Hub account after purchase verification." />
+  <meta name="description" content="Create your Sky Hub account directly." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -13,24 +13,54 @@
 <body class="account-page">
   <header class="nav shell"><a class="brand" href="index.html"><span class="brand-mark">✦</span> AERONEX</a><a class="back-link" href="index.html">← Back to AERONEX</a></header>
   <main class="account-shell">
-    <section class="account-intro"><p class="eyebrow"><span></span> SKY HUB ACCOUNT</p><h1>Your aviation.<br /><em>Your community.</em></h1><p>Set up your Sky Hub account after completing your purchase. Your account will connect you to flight tracking, pilot progress, rankings and your digital logbook.</p><div class="account-steps"><div class="account-step active"><span>01</span><strong>Verify purchase</strong><small>One-time link</small></div><div class="account-step"><span>02</span><strong>Create account</strong><small>Your Sky Hub profile</small></div><div class="account-step"><span>03</span><strong>Start flying</strong><small>Join the journey</small></div></div></section>
-    <section class="account-card" aria-labelledby="account-heading"><div class="verification-badge"><span class="signal-dot"></span> PURCHASE VERIFICATION</div><h2 id="account-heading">Create your Sky Hub account</h2><p class="account-card-intro">Use the email address connected to your purchase. The one-time link from your payment confirmation will verify your access.</p><form id="account-form"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required /><label for="username">Pilot name</label><input id="username" name="username" type="text" autocomplete="username" placeholder="Your pilot name" minlength="3" required /><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" minlength="8" required /><label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" placeholder="Repeat your password" minlength="8" required /><label class="checkbox-label"><input type="checkbox" required /> <span>I agree to the Sky Hub Terms of Service and Privacy Policy.</span></label><button class="button account-submit" type="submit">Create Sky Hub Account <span>↗</span></button><p id="account-status" class="account-status" role="status" aria-live="polite"></p></form><p class="account-note">Already have an account? <a href="index.html#skyhub-release">Return to Sky Hub</a></p></section>
+    <section class="account-card" aria-labelledby="account-heading"><div class="verification-badge"><span class="signal-dot"></span> DIRECT SIGNUP</div><h2 id="account-heading">Create your Sky Hub account</h2><p class="account-card-intro">Create your account directly with your email and password. Your account will connect you to flight tracking, pilot progress, rankings and your digital logbook.</p><form id="account-form"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required /><label for="username">Pilot name</label><input id="username" name="username" type="text" autocomplete="username" placeholder="Your pilot name" minlength="3" required /><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" minlength="8" required /><label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" placeholder="Repeat your password" minlength="8" required /><label class="checkbox-label"><input type="checkbox" required /> <span>I agree to the Sky Hub Terms of Service and Privacy Policy.</span></label><button class="button account-submit" type="submit">Create Sky Hub Account <span>↗</span></button><p id="account-status" class="account-status" role="status" aria-live="polite"></p></form><p class="account-note">Already have an account? <a href="index.html#skyhub-release">Return to Sky Hub</a></p></section>
   </main>
   <footer class="footer shell"><span>© 2026 AERONEX</span><span>SKY HUB <b>✦</b></span></footer>
   <script>
+    const SUPABASE_URL = 'https://vrshnlpxovunyfguqtvg.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6-dzjnFzoJcZLDKQpuzK6Q_3wn2JKqc';
     const form = document.querySelector('#account-form');
+    const submitButton = form.querySelector('button[type="submit"]');
     const status = document.querySelector('#account-status');
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      submitButton.disabled = true;
+      submitButton.classList.add('is-loading');
       const password = document.querySelector('#password').value;
       const confirmation = document.querySelector('#confirm-password').value;
       if (password !== confirmation) {
         status.textContent = 'Passwords do not match. Please check both fields.';
         status.className = 'account-status error';
+        submitButton.disabled = false;
+        submitButton.classList.remove('is-loading');
         return;
       }
-      status.textContent = 'Account creation will activate after Razorpay purchase verification is connected.';
-      status.className = 'account-status';
+      const email = document.querySelector('#email').value.trim();
+      const pilotName = document.querySelector('#username').value.trim();
+      try {
+        const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          },
+          body: JSON.stringify({ email, password, data: { pilot_name: pilotName } })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.msg || result.message || 'Unable to create your account.');
+        status.textContent = result.user?.identities?.length === 0
+          ? 'An account with this email already exists. Try signing in instead.'
+          : 'Account created successfully. Check your email to verify your account, then you can start flying.';
+        status.className = result.user?.identities?.length === 0 ? 'account-status error' : 'account-status success';
+        if (response.ok && result.user?.identities?.length !== 0) form.reset();
+      } catch (error) {
+        status.textContent = error.message || 'Unable to create your account right now. Please try again.';
+        status.className = 'account-status error';
+      } finally {
+        submitButton.disabled = false;
+        submitButton.classList.remove('is-loading');
+      }
     });
   </script>
 </body>
